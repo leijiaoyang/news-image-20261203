@@ -92,6 +92,10 @@ def main():
                 dst.flush()
                 os.fsync(dst.fileno())
             os.replace(tmp_name, target)
+            # mkstemp made the staging file mode 0600, and os.replace
+            # keeps that mode; the delivered file must be readable by
+            # any user (the grader reads outputs as another user).
+            os.chmod(target, 0o644)
         except BaseException:
             try:
                 os.unlink(tmp_name)
